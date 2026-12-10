@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebGPU Toys · 前沿实时图形实验室</title>
+    <style>
+      :root {
+        --bg: #070b10;
+        --card: rgba(14, 21, 30, 0.72);
+        --border: rgba(176, 214, 238, 0.14);
+        --text: #eef5fb;
+        --muted: rgba(204, 224, 240, 0.65);
+        --accent: #78d8ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 12%, rgba(42, 92, 118, 0.28), transparent 45%),
+          radial-gradient(circle at 82% 80%, rgba(128, 72, 46, 0.22), transparent 45%),
+          var(--bg);
+        color: var(--text);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 56px 24px 72px;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 980px;
+      }
+
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 42px;
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(14, 22, 32, 0.75);
+        border: 1px solid var(--border);
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #5eead4;
+        box-shadow: 0 0 10px #5eead4;
+      }
+
+      .dot.warn {
+        background: #fb7185;
+        box-shadow: 0 0 10px #fb7185;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        background: linear-gradient(95deg, #f8fafc 10%, #a5e3ff 58%, #f8c68e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 660px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 22px;
+      }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 26px;
+        border-radius: 22px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(18px);
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 3px;
+        opacity: 0.9;
+      }
+
+      .card.prisma::before {
+        background: linear-gradient(90deg, #6d28d9, #2563eb, #06b6d4, #22c55e, #eab308, #ef4444);
+      }
+
+      .card.atelier::before {
+        background: linear-gradient(90deg, #7dd3fc, #e7d4ba, #f472b6);
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(168, 218, 248, 0.42);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+      }
+
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .card-title {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+
+      .card-tag {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        color: var(--accent);
+        opacity: 0.9;
+      }
+
+      .card-sub {
+        font-size: 14px;
+        font-weight: 500;
+        color: #d8e9f6;
+      }
+
+      .card-desc {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(180, 216, 240, 0.12);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .enter {
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #f1f7fd;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      footer {
+        margin-top: 44px;
+        font-size: 12px;
+        color: rgba(188, 212, 232, 0.45);
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div class="kicker" id="gpu-badge">
+          <span class="dot" id="gpu-dot"></span>
+          <span id="gpu-text">正在检测 WebGPU 环境...</span>
+        </div>
+        <h1>WebGPU Toys</h1>
+        <p class="lead">
+          一组基于原生 WebGPU Compute Shader 与 WGSL 构建的实时物理仿真与光谱光学实验室。建议在桌面端或移动端的 Chrome / Edge / Safari 26+ 中打开体验。
+        </p>
+      </header>
+
+      <section class="grid">
+        <a class="card prisma" href="./spectral-optical-bench/">
+          <div class="card-head">
+            <span class="card-title">PRISMA</span>
+            <span class="card-tag">Spectral Path Tracing</span>
+          </div>
+          <div class="card-sub">实时光谱路径追踪与真实焦散暗室</div>
+          <p class="card-desc">
+            双通道 GPU 光谱光子追踪 + 渐进式 3D 路径追踪。自由拖拽旋转三棱镜、双凸透镜、钻石与反射镜，实时观察 Cauchy 物理色散彩虹与暗室焦散。
+          </p>
+          <div class="pills">
+            <span class="pill">CIE 1931 光谱</span>
+            <span class="pill">2100 万光子焦散</span>
+            <span class="pill">渐进路径追踪</span>
+            <span class="pill">6 种解析光学体</span>
+          </div>
+          <span class="enter">进入暗室体验 →</span>
+        </a>
+
+        <a class="card atelier" href="./xpbd-cloth-lab/">
+          <div class="card-head">
+            <span class="card-title">ATELIER</span>
+            <span class="card-tag">GPU XPBD Cloth</span>
+          </div>
+          <div class="card-sub">高密度 XPBD 真实撕裂与微纤维光学实验室</div>
+          <p class="card-desc">
+            128×128 图着色并行 XPBD 布料解算器，支持应力驱动透肤光学着色、Charlie Sheen 丝绒 BRDF、捏拉撕裂、利刃裁切、旋风吹拂、喷水沾湿与灼烧碳化。
+          </p>
+          <div class="pills">
+            <span class="pill">16K 顶点 Compute</span>
+            <span class="pill">真拓扑撕裂</span>
+            <span class="pill">微纤维光学 BRDF</span>
+            <span class="pill">程序化织物声效</span>
+          </div>
+          <span class="enter">进入织物实验室 →</span>
+        </a>
+      </section>
+
+      <footer>
+        提示：如通过微信等 App 内置浏览器打开且画面无法加载，请点击右上角选择「在默认浏览器中打开」（需支持 WebGPU）。
+      </footer>
+    </main>
+
+    <script>
+      const dot = document.getElementById('gpu-dot');
+      const text = document.getElementById('gpu-text');
+      if ('gpu' in navigator) {
+        navigator.gpu.requestAdapter().then((adapter) => {
+          if (adapter) {
+            text.textContent = 'WebGPU 就绪 · 支持硬件加速计算着色器';
+          } else {
+            dot.classList.add('warn');
+            text.textContent = '检测到 navigator.gpu，但未获取到可用 GPU 适配器';
+          }
+        }).catch(() => {
+          dot.classList.add('warn');
+          text.textContent = 'WebGPU 初始化受限，建议切换至 Chrome / Edge / Safari 26+';
+        });
+      } else {
+        dot.classList.add('warn');
+        text.textContent = '当前浏览器未开启 WebGPU，请使用 Chrome / Edge / Safari 26+ 打开';
+      }
+    </script>
+  </body>
+</html>
