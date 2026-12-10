@@ -130,6 +130,10 @@
         background: linear-gradient(90deg, #7dd3fc, #e7d4ba, #f472b6);
       }
 
+      .card.lumen::before {
+        background: linear-gradient(90deg, #22d3ee, #34d399, #f43f8e, #fb923c);
+      }
+
       .card:hover {
         transform: translateY(-4px);
         border-color: rgba(168, 218, 248, 0.42);
@@ -217,6 +221,24 @@
       </header>
 
       <section class="grid">
+        <a class="card lumen" href="./radiance-cascades/">
+          <div class="card-head">
+            <span class="card-title">LUMEN</span>
+            <span class="card-tag">Radiance Cascades GI</span>
+          </div>
+          <div class="card-sub">全息辐射级联实时无噪光场画室</div>
+          <p class="card-desc">
+            6 级 Radiance Cascades 全局光照 + 实时 JFA 欧氏距离场。随手绘制霓虹灯管、黑曜石遮挡墙、漫反射彩墙、彩绘玻璃与弹跳发光物理球，100 FPS 零噪点实时呈现软阴影与多弹射溢色。
+          </p>
+          <div class="pills">
+            <span class="pill">4096 方向级联</span>
+            <span class="pill">JFA 实时 SDF</span>
+            <span class="pill">多次弹射溢色</span>
+            <span class="pill">彩绘玻璃滤光</span>
+          </div>
+          <span class="enter">进入光场画室 →</span>
+        </a>
+
         <a class="card prisma" href="./spectral-optical-bench/">
           <div class="card-head">
             <span class="card-title">PRISMA</span>

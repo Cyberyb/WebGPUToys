@@ -84,8 +84,45 @@ export class StudioUI {
           <button class="pill-btn ${this.config.audioEnabled ? 'active' : ''}" id="btn-audio">织物声效</button>
           <button class="pill-btn" id="btn-reset">复原织物 (R)</button>
           <button class="pill-btn" id="btn-drawer">参数实验室</button>
+          <button class="pill-btn" id="btn-tech">技术原理</button>
           <button class="pill-btn" id="btn-immersive">沉浸</button>
           <button class="pill-btn" id="btn-fullscreen">全屏</button>
+        </div>
+      </div>
+
+      <div class="tech-backdrop" id="tech-backdrop" role="dialog" aria-modal="true" aria-label="技术背景介绍">
+        <div class="tech-modal">
+          <div class="tech-head">
+            <div>
+              <h2>ATELIER · 图形学理论与 WebGPU 工程背景</h2>
+              <span>GPU 高密度 XPBD 布料解算 · 真拓扑断裂 · 应力驱动微纤维光学</span>
+            </div>
+            <button class="tech-close" id="btn-tech-close" aria-label="关闭">&times;</button>
+          </div>
+          <div class="tech-body">
+            <div class="tech-block">
+              <h3>一、图形学与物理仿真理论</h3>
+              <ul>
+                <li><strong>XPBD（扩展基于位置的动力学）与高频子步</strong>：传统弹簧-质点显式积分在大刚度下易爆炸，经典 PBD 则存在刚度随迭代次数和时间步漂移的问题。XPBD 引入物理顺应度 <code>α̃ = α / Δt²</code>，并遵循 Macklin 等人 <em>Small Steps in Physics Simulation (2019)</em> 的结论：将每帧拆分为 <code>14</code> 个高频 Substep，每个子步做一次高精度约束投影，使 128×128 高密度织物既能呈现丝绸般细密褶皱，又绝不会像橡皮筋一样下垂发软。</li>
+                <li><strong>微纤维织物光学（Charlie Sheen BRDF & 应力耦合）</strong>：采用 Estevez & Kulla (2017) 为影视级织物提出的 <code>Charlie</code> 掠射微绒法线分布与 <code>Ashikhmin</code> 可见项，叠加沿经纬纱线切线拉伸的各向异性高光与 <code>fwidth()</code> 屏幕导数抗锯齿程序化织纹。物理层算出的实时拉伸应变（Strain）直接输入片元着色器，驱动丝纱微孔拉大、透光变薄与背光次表面透射；沾湿区域则模拟纤维内全反射，同时产生物理增重、阻尼增大与光学变暗。</li>
+              </ul>
+            </div>
+
+            <div class="tech-block">
+              <h3>二、WebGPU Compute 工程架构</h3>
+              <ul>
+                <li><strong>12-Pass 图着色并行 Gauss-Seidel（Graph Coloring）</strong>：GPU 上若用纯 Jacobi 平均更新约束，收敛速度极慢。本引擎将 <code>~97,000</code> 条水平/垂直结构边、双对角剪切边与跨距弯曲边严格拆分为 12 个无共享顶点冲突的颜色批次，借助动态 Uniform 偏移（256B 对齐）在单条 Compute Pipeline 上零原子锁完成真 Gauss-Seidel 并行求解。</li>
+                <li><strong>真拓扑撕裂与断丝渲染</strong>：所有边状态存储在 <code>edgeIntact</code> Storage Buffer 中。当拉力超过各向异性屈服阈值、利刃扫描线段相交或余烬碳化满值时，Compute Shader 直接断开结构边并级联切断关联剪切/弯曲约束；顶点着色器按需跳过断裂三角形（零 CPU 索引重建），法线仅由完整邻边重算以消除跨缝黑边，另有独立 <code>line-list</code> Pass 绘制正在拉断的弹性微丝。</li>
+                <li><strong>零回读拾取与 SDF 碰撞一致性</strong>：通过 GPU <code>atomicMin</code> 射线深度拾取锁定捏拉中心，背景 Pass 直接光步进与物理完全同源的解析 SDF 并写入精确 <code>@builtin(frag_depth)</code>，确保雕塑包覆零穿模；异步遥测回读实时驱动 Web Audio 合成绷紧与撕裂声效。</li>
+              </ul>
+              <div class="tech-pipeline">
+                <span class="tech-stage">Predict & SDF 碰撞</span><span class="tech-arrow">→</span>
+                <span class="tech-stage">12-Pass 图着色 XPBD ×14</span><span class="tech-arrow">→</span>
+                <span class="tech-stage">断边法线/应变/蔓延</span><span class="tech-arrow">→</span>
+                <span class="tech-stage">4×MSAA 微纤维着色 + 断丝</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -242,6 +279,23 @@ export class StudioUI {
             this.drawerOpen = !this.drawerOpen;
             this.root.querySelector('#physics-drawer').classList.toggle('hidden', !this.drawerOpen);
             this.root.querySelector('#btn-drawer').classList.toggle('active', this.drawerOpen);
+        });
+        const techBackdrop = this.root.querySelector('#tech-backdrop');
+        const setTechOpen = (open) => {
+            techBackdrop.classList.toggle('open', open);
+            this.root.querySelector('#btn-tech').classList.toggle('active', open);
+        };
+        this.root.querySelector('#btn-tech').addEventListener('click', () => {
+            setTechOpen(!techBackdrop.classList.contains('open'));
+        });
+        this.root.querySelector('#btn-tech-close').addEventListener('click', () => setTechOpen(false));
+        techBackdrop.addEventListener('click', (e) => {
+            if (e.target === techBackdrop)
+                setTechOpen(false);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && techBackdrop.classList.contains('open'))
+                setTechOpen(false);
         });
         const toggleImmersive = () => {
             this.config.immersive = !this.config.immersive;

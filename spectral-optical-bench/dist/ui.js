@@ -55,8 +55,45 @@ export class OpticalBenchUI {
           <div class="dock-card strip" style="padding:4px 6px;border-radius:999px;">${presetButtons}</div>
           <button class="pill-btn" id="btn-camview">俯视光路</button>
           <button class="pill-btn active" id="btn-inspector">光学面板</button>
+          <button class="pill-btn" id="btn-tech">技术原理</button>
           <button class="pill-btn" id="btn-immersive">沉浸</button>
           <button class="pill-btn" id="btn-fullscreen">全屏</button>
+        </div>
+      </div>
+
+      <div class="tech-backdrop" id="tech-backdrop" role="dialog" aria-modal="true" aria-label="技术背景介绍">
+        <div class="tech-modal">
+          <div class="tech-head">
+            <div>
+              <h2>PRISMA · 图形学理论与 WebGPU 工程背景</h2>
+              <span>双通道混合光谱渲染 · Cauchy 物理色散 · 2100 万光子焦散映射</span>
+            </div>
+            <button class="tech-close" id="btn-tech-close" aria-label="关闭">&times;</button>
+          </div>
+          <div class="tech-body">
+            <div class="tech-block">
+              <h3>一、光谱光学与渲染理论</h3>
+              <ul>
+                <li><strong>为何需要混合路径追踪（LSDE / SDS 焦散难题）</strong>：在经典单向路径追踪中，从相机出发的光线击中漫反射桌面后，几乎不可能恰好穿过玻璃折射并命中极窄的准直狭缝光源（即 <code>L→S→D→E</code> 焦散路径），导致纯路径追踪渲染棱镜彩虹和钻石焦散时噪点极大、极难收敛。本项目采用 <strong>光源端正向光子追踪 + 相机端渐进路径追踪</strong> 的混合架构，从根本上攻克实时焦散难题。</li>
+                <li><strong>真实物理光谱与 Cauchy 色散</strong>：并非简单的 RGB 三通道偏移，而是对每条光子与相机射线按真实波长 <code>λ ∈ [390, 700] nm</code> 采样，依据 <strong>Cauchy 色散方程</strong> <code>n(λ) = A + B / λ²</code> 计算波长依赖折射率，严格求解 Snell 折射、精确 Dielectric Fresnel 与全内反射（TIR），最后通过 Wyman–Sloan–Shirley 解析 <strong>CIE 1931 色匹配函数</strong> 将光谱积分回线性 sRGB。</li>
+              </ul>
+            </div>
+
+            <div class="tech-block">
+              <h3>二、WebGPU Compute 工程架构</h3>
+              <ul>
+                <li><strong>GPU 原子光子与暗室体积光路 Splatting</strong>：Compute Pass 1 每帧并行发射 <code>131,072</code> 条光谱光子（累计至 <code>2,100 万</code> 光子），顶置焦散聚光灯采用<strong>面向光学元件的重要性采样</strong>避免浪费算力，光路采用随机相位抖动步进消除条纹伪影，并通过 <code>atomicAdd</code> 定点原子累加写入 <code>1024×1024</code> 体积光束图与 <code>512×512</code> 桌面焦散图（读取时配 3×3 高斯平滑消除彩点噪斑）。</li>
+                <li><strong>全解析 3D 光学几何求交（零多边形面片）</strong>：三棱镜（5 平面凸多面体）、双凸球面透镜（双球体精确 CSG 交集）、18 面切工钻石、水晶球体、圆柱与前表面平面镜全部使用数学解析求交，保证曲率、焦距与棱边法线绝对锋利无近似误差。</li>
+                <li><strong>渐进式 3D 路径追踪与 HDR 泛光</strong>：Compute Pass 2 执行 Hero Wavelength 多弹射路径追踪并累积至 <code>rgba32float</code> 缓冲（拖拽元件或旋转镜头即时重算，松手不到 1 秒收敛至上千 SPP），最终经多环光学 Bloom 与 ACES Filmic 色调映射呈现。</li>
+              </ul>
+              <div class="tech-pipeline">
+                <span class="tech-stage">131K 光谱光子追踪</span><span class="tech-arrow">→</span>
+                <span class="tech-stage">原子焦散图 + 暗室光路图</span><span class="tech-arrow">→</span>
+                <span class="tech-stage">渐进 3D 光谱路径追踪</span><span class="tech-arrow">→</span>
+                <span class="tech-stage">HDR 光学泛光 + ACES</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -158,6 +195,23 @@ export class OpticalBenchUI {
             this.drawerOpen = !this.drawerOpen;
             inspEl.classList.toggle('hidden', !this.drawerOpen);
             inspBtn.classList.toggle('active', this.drawerOpen);
+        });
+        const techBackdrop = this.root.querySelector('#tech-backdrop');
+        const setTechOpen = (open) => {
+            techBackdrop.classList.toggle('open', open);
+            this.root.querySelector('#btn-tech').classList.toggle('active', open);
+        };
+        this.root.querySelector('#btn-tech').addEventListener('click', () => {
+            setTechOpen(!techBackdrop.classList.contains('open'));
+        });
+        this.root.querySelector('#btn-tech-close').addEventListener('click', () => setTechOpen(false));
+        techBackdrop.addEventListener('click', (e) => {
+            if (e.target === techBackdrop)
+                setTechOpen(false);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && techBackdrop.classList.contains('open'))
+                setTechOpen(false);
         });
         const toggleImm = () => {
             settings.immersive = !settings.immersive;
