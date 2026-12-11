@@ -142,6 +142,10 @@
         background: linear-gradient(90deg, #7dd3fc, #f472b6, #fde047, #34d399);
       }
 
+      .card.silicon::before {
+        background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24, #fb7185);
+      }
+
       .card.prisma-hybrid::before {
         background: linear-gradient(90deg, #38e8ff, #22c55e, #eab308, #f43f8e, #8b5cf6);
       }
@@ -249,6 +253,24 @@
             <span class="pill">零累积零拖影</span>
           </div>
           <span class="enter">进入实时混合暗室 →</span>
+        </a>
+
+        <a class="card silicon" href="./gpu-arch-sim/">
+          <div class="card-head">
+            <span class="card-title">SILICON</span>
+            <span class="card-tag">Desktop GPU Sim</span>
+          </div>
+          <div class="card-sub">现代桌面 GPU 微架构与渲染管线仿真器</div>
+          <p class="card-desc">
+            交互式 24-SM 桌面 GPU 芯片透视图 + Nsight 级硬件剖析仪。模拟 Deferred、Forward+、GPU-Driven VisBuffer 与 Hybrid RT 四大管线的实时总线数据流、Warp Occupancy 悬崖、2×2 Quad 浪费与显存带宽瓶颈。
+          </p>
+          <div class="pills">
+            <span class="pill">24-SM Die 透视</span>
+            <span class="pill">4 大现代管线</span>
+            <span class="pill">实时总线数据流</span>
+            <span class="pill">瓶颈自动归因</span>
+          </div>
+          <span class="enter">进入芯片仿真实验室 →</span>
         </a>
 
         <a class="card aurelia" href="./aurelia-bubble/">
