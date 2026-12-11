@@ -142,6 +142,10 @@
         background: linear-gradient(90deg, #7dd3fc, #f472b6, #fde047, #34d399);
       }
 
+      .card.prisma-hybrid::before {
+        background: linear-gradient(90deg, #38e8ff, #22c55e, #eab308, #f43f8e, #8b5cf6);
+      }
+
       .card:hover {
         transform: translateY(-4px);
         border-color: rgba(168, 218, 248, 0.42);
@@ -229,6 +233,24 @@
       </header>
 
       <section class="grid">
+        <a class="card prisma-hybrid" href="./prisma-hybrid/">
+          <div class="card-head">
+            <span class="card-title">PRISMA HYBRID</span>
+            <span class="card-tag">Real-Time 0-Noise Spectral</span>
+          </div>
+          <div class="card-sub">零噪点实时确定性光谱渲染暗室</div>
+          <p class="card-desc">
+            告别停镜头等待 SPP 收敛：采用确定性 6 波段分层折射 + 131K R2 低差异 QMC 单帧光子焦散 + 5-Tap 可分离滤波，动态旋转棱镜与自由环绕镜头全程零噪点、零拖影实时渲染。
+          </p>
+          <div class="pills">
+            <span class="pill">确定性 6 波段光追</span>
+            <span class="pill">R2 QMC 单帧焦散</span>
+            <span class="pill">5-Tap 可分离滤波</span>
+            <span class="pill">零累积零拖影</span>
+          </div>
+          <span class="enter">进入实时混合暗室 →</span>
+        </a>
+
         <a class="card aurelia" href="./aurelia-bubble/">
           <div class="card-head">
             <span class="card-title">AURELIA</span>
